@@ -1,0 +1,26 @@
+OrderID,OrderDate,CustomerID,CustomerName,ProductID,ProductName,Category,Quantity,UnitPrice,Discount,SalesAmount,Store,Region,PaymentMethod
+ORD-20260623-1301,2026-06-23,CUST107,David Anderson,PROD001,Wireless Mouse,Electronics,9,25.0,0.0,225.0,Store_Delta,West,Debit Card
+ORD-20260623-1302,2026-06-23,CUST103,Robert Johnson,PROD010,Air Purifier HEPA,Appliances,5,120.0,0.0,600.0,Store_Delta,West,Cash
+ORD-20260623-1303,2026-06-23,CUST109,James Thomas,PROD003,LED Monitor 27inch,Electronics,6,180.0,0.15,918.0,Store_Delta,West,Credit Card
+ORD-20260623-1304,2026-06-23,CUST108,Jessica Taylor,PROD004,Ergonomic Office Chair,Furniture,7,220.0,0.0,1540.0,Store_Delta,West,Cash
+ORD-20260623-1305,2026-06-23,CUST108,Jessica Taylor,PROD002,Mechanical Keyboard,Electronics,9,85.0,0.05,726.75,Store_Delta,West,Debit Card
+ORD-20260623-1306,2026-06-23,CUST103,Robert Johnson,PROD006,Running Shoes,Apparel,6,75.0,0.0,450.0,Store_Delta,West,Credit Card
+ORD-20260623-1307,2026-06-23,CUST108,Jessica Taylor,PROD007,Waterproof Backpack,Apparel,2,45.0,0.05,85.5,Store_Delta,West,Credit Card
+ORD-20260623-1308,2026-06-23,CUST108,Jessica Taylor,PROD003,LED Monitor 27inch,Electronics,4,180.0,0.1,648.0,Store_Delta,West,Cash
+ORD-20260623-1309,2026-06-23,CUST103,Robert Johnson,PROD008,Coffee Maker,Appliances,9,60.0,0.0,540.0,Store_Delta,West,PayPal
+ORD-20260623-1310,2026-06-23,CUST103,Robert Johnson,PROD009,Blender Smoothy,Appliances,1,40.0,0.05,38.0,Store_Delta,West,Credit Card
+ORD-20260623-1311,2026-06-23,CUST105,Michael Miller,PROD002,Mechanical Keyboard,Electronics,9,85.0,0.0,765.0,Store_Delta,West,Debit Card
+ORD-20260623-1312,2026-06-23,CUST107,David Anderson,PROD010,Air Purifier HEPA,Appliances,2,120.0,0.15,204.0,Store_Delta,West,Cash
+ORD-20260623-1313,2026-06-23,CUST106,Sarah Wilson,PROD002,Mechanical Keyboard,Electronics,6,85.0,0.15,433.5,Store_Delta,West,Debit Card
+ORD-20260623-1314,2026-06-23,CUST103,Robert Johnson,PROD007,Waterproof Backpack,Apparel,3,45.0,0.1,121.5,Store_Delta,West,PayPal
+ORD-20260623-1315,2026-06-23,CUST103,Robert Johnson,PROD004,Ergonomic Office Chair,Furniture,7,220.0,0.0,1540.0,Store_Delta,West,Cash
+ORD-20260623-1316,2026/13/45,CUST106,Sarah Wilson,PROD007,Waterproof Backpack,Apparel,2,45.0,0.0,90.0,Store_Delta,West,PayPal
+ORD-20260623-1317,2026-06-23,CUST104,Emily Davis,PROD001,Wireless Mouse,Electronics,4,25.0,0.15,85.0,Store_Delta,West,Credit Card
+ORD-20260623-1318,2026-06-23,CUST104,Emily Davis,PROD002,Mechanical Keyboard,Electronics,2,85.0,0.15,144.5,Store_Delta,West,PayPal
+ORD-20260623-1319,2026-06-23,CUST103,Robert Johnson,PROD010,Air Purifier HEPA,Appliances,5,120.0,0.1,540.0,Store_Delta,West,Credit Card
+ORD-20260623-1320,2026-06-23,CUST108,Jessica Taylor,PROD010,Air Purifier HEPA,Appliances,10,120.0,0.05,1140.0,Store_Delta,West,Cash
+ORD-20260623-1321,2026-06-23,CUST109,James Thomas,PROD004,Ergonomic Office Chair,Furniture,2,220.0,0.1,396.0,Store_Delta,West,PayPal
+ORD-20260623-1322,2026-06-23,CUST104,Emily Davis,PROD005,Standing Desk Converter,Furniture,4,150.0,0.0,600.0,Store_Delta,West,Credit Card
+ORD-20260623-1323,2026-06-23,CUST102,Jane Smith,PROD007,Waterproof Backpack,Apparel,6,45.0,0.1,243.0,Store_Delta,West,Cash
+ORD-20260623-1324,2026-06-23,CUST110,Barbara Jackson,PROD001,Wireless Mouse,Electronics,3,25.0,0.15,63.75,Store_Delta,West,Debit Card
+ORD-20260623-1325,2026-06-23,CUST104,Emily Davis,PROD008,Coffee Maker,Appliances,3,60.0,0.0,180.0,Store_Delta,West,Debit Card

@@ -1,0 +1,42 @@
+{
+  "name": "DS_ADLS_CSV",
+  "type": "Microsoft.DataFactory/factories/datasets",
+  "properties": {
+    "description": "Reusable parameterized dataset for CSV files in ADLS Gen2.",
+    "linkedServiceName": {
+      "referenceName": "LS_AzureDataLakeGen2",
+      "type": "LinkedServiceReference",
+      "parameters": {
+        "StorageAccountName": "@dataset().StorageAccountName"
+      }
+    },
+    "parameters": {
+      "StorageAccountName": {
+        "type": "String",
+        "defaultValue": "salespipeadls"
+      },
+      "DirectoryPath": {
+        "type": "String",
+        "defaultValue": "sales-data/raw"
+      },
+      "FileName": {
+        "type": "String",
+        "defaultValue": ""
+      }
+    },
+    "type": "DelimitedText",
+    "typeProperties": {
+      "location": {
+        "type": "AzureBlobFSLocation",
+        "fileName": "@dataset().FileName",
+        "folderPath": "@dataset().DirectoryPath",
+        "fileSystem": "sales-data"
+      },
+      "columnDelimiter": ",",
+      "escapeChar": "\\",
+      "firstRowAsHeader": true,
+      "quoteChar": "\""
+    },
+    "schema": []
+  }
+}

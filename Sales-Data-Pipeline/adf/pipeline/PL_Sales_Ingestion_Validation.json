@@ -1,0 +1,495 @@
+{
+  "name": "PL_Sales_Ingestion_Validation",
+  "properties": {
+    "description": "Master orchestration pipeline to ingest, validate, transform, load, and archive sales files.",
+    "activities": [
+      {
+        "name": "LKP_Watermark",
+        "description": "Look up current watermark value.",
+        "type": "Lookup",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "userProperties": [],
+        "typeProperties": {
+          "source": {
+            "type": "AzureSqlSource",
+            "sqlReaderQuery": "SELECT CAST(WatermarkValue AS VARCHAR(30)) AS WatermarkValue FROM dbo.WatermarkTable WHERE TableName = 'FactSales'",
+            "queryTimeout": "02:00:00",
+            "partitionOption": "None"
+          },
+          "dataset": {
+            "referenceName": "DS_AzureSql_Table",
+            "type": "DatasetReference",
+            "parameters": {
+              "KeyVaultName": "@pipeline().parameters.KeyVaultName",
+              "SchemaName": "dbo",
+              "TableName": "WatermarkTable"
+            }
+          }
+        }
+      },
+      {
+        "name": "GMD_RawFiles",
+        "description": "Get list of files in the ADLS raw directory.",
+        "type": "GetMetadata",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "userProperties": [],
+        "typeProperties": {
+          "dataset": {
+            "referenceName": "DS_ADLS_CSV",
+            "type": "DatasetReference",
+            "parameters": {
+              "StorageAccountName": "@pipeline().parameters.StorageAccountName",
+              "DirectoryPath": "sales-data/raw",
+              "FileName": ""
+            }
+          },
+          "fieldList": [
+            "childItems"
+          ],
+          "storeSettings": {
+            "type": "AzureBlobFSReadSettings",
+            "recursive": true,
+            "enablePartitionDiscovery": false
+          },
+          "formatSettings": {
+            "type": "DelimitedTextReadSettings"
+          }
+        }
+      },
+      {
+        "name": "FE_ForEachFile",
+        "description": "Iterate sequentially through each discovered file to avoid staging concurrency collisions.",
+        "type": "ForEach",
+        "dependsOn": [
+          {
+            "activity": "LKP_Watermark",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "GMD_RawFiles",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "items": {
+            "value": "@activity('GMD_RawFiles').output.childItems",
+            "type": "Expression"
+          },
+          "isSequential": true,
+          "activities": [
+            {
+              "name": "DF_Validate_Transform_Sales",
+              "description": "Run Data Flow to separate valid/invalid records and perform data cleaning.",
+              "type": "ExecuteDataFlow",
+              "dependsOn": [],
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 60,
+                "secureOutput": false,
+                "secureInput": false
+              },
+              "userProperties": [],
+              "typeProperties": {
+                "dataflow": {
+                  "referenceName": "DF_Validate_Transform_Sales",
+                  "type": "DataFlowReference",
+                  "parameters": {
+                    "StorageAccountName": "@pipeline().parameters.StorageAccountName",
+                    "SourceFileName": "@item().name",
+                    "OutputFileName": "@item().name",
+                    "ErrorFileName": "@item().name"
+                  },
+                  "datasetParameters": {
+                    "RawSalesSource": {
+                      "StorageAccountName": "@pipeline().parameters.StorageAccountName",
+                      "DirectoryPath": "sales-data/raw",
+                      "FileName": "@item().name"
+                    },
+                    "ProcessedSink": {
+                      "StorageAccountName": "@pipeline().parameters.StorageAccountName",
+                      "DirectoryPath": "sales-data/processed",
+                      "FileName": "@item().name"
+                    },
+                    "ErrorSink": {
+                      "StorageAccountName": "@pipeline().parameters.StorageAccountName",
+                      "DirectoryPath": "sales-data/error",
+                      "FileName": "@item().name"
+                    }
+                  }
+                },
+                "compute": {
+                  "coreCount": 8,
+                  "computeType": "General"
+                },
+                "traceLevel": "Fine"
+              }
+            },
+            {
+              "name": "CP_ProcessedToStaging",
+              "description": "Copy valid cleaned CSV records from processed folder into SQL staging table.",
+              "type": "Copy",
+              "dependsOn": [
+                {
+                  "activity": "DF_Validate_Transform_Sales",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ],
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 1,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": false
+              },
+              "userProperties": [],
+              "typeProperties": {
+                "source": {
+                  "type": "DelimitedTextSource",
+                  "storeSettings": {
+                    "type": "AzureBlobFSReadSettings",
+                    "recursive": true,
+                    "enablePartitionDiscovery": false
+                  },
+                  "formatSettings": {
+                    "type": "DelimitedTextReadSettings"
+                  }
+                },
+                "sink": {
+                  "type": "AzureSqlSink",
+                  "writeBehavior": "insert",
+                  "sqlWriterUseTableLock": false,
+                  "tableOption": "autoCreate",
+                  "disableMetricsCollection": false
+                },
+                "enableStaging": false,
+                "translator": {
+                  "type": "TabularTranslator",
+                  "mappings": [
+                    {
+                      "source": { "name": "OrderID", "type": "String" },
+                      "sink": { "name": "OrderID", "type": "String" }
+                    },
+                    {
+                      "source": { "name": "OrderDate", "type": "String" },
+                      "sink": { "name": "OrderDate", "type": "Date" }
+                    },
+                    {
+                      "source": { "name": "CustomerID", "type": "String" },
+                      "sink": { "name": "CustomerID", "type": "String" }
+                    },
+                    {
+                      "source": { "name": "CustomerName", "type": "String" },
+                      "sink": { "name": "CustomerName", "type": "String" }
+                    },
+                    {
+                      "source": { "name": "ProductID", "type": "String" },
+                      "sink": { "name": "ProductID", "type": "String" }
+                    },
+                    {
+                      "source": { "name": "ProductName", "type": "String" },
+                      "sink": { "name": "ProductName", "type": "String" }
+                    },
+                    {
+                      "source": { "name": "Category", "type": "String" },
+                      "sink": { "name": "Category", "type": "String" }
+                    },
+                    {
+                      "source": { "name": "Quantity", "type": "String" },
+                      "sink": { "name": "Quantity", "type": "Int32" }
+                    },
+                    {
+                      "source": { "name": "UnitPrice", "type": "String" },
+                      "sink": { "name": "UnitPrice", "type": "Decimal" }
+                    },
+                    {
+                      "source": { "name": "Discount", "type": "String" },
+                      "sink": { "name": "Discount", "type": "Decimal" }
+                    },
+                    {
+                      "source": { "name": "SalesAmount", "type": "String" },
+                      "sink": { "name": "SalesAmount", "type": "Decimal" }
+                    },
+                    {
+                      "source": { "name": "Store", "type": "String" },
+                      "sink": { "name": "Store", "type": "String" }
+                    },
+                    {
+                      "source": { "name": "Region", "type": "String" },
+                      "sink": { "name": "Region", "type": "String" }
+                    },
+                    {
+                      "source": { "name": "PaymentMethod", "type": "String" },
+                      "sink": { "name": "PaymentMethod", "type": "String" }
+                    }
+                  ]
+                }
+              },
+              "inputs": [
+                {
+                  "referenceName": "DS_ADLS_CSV",
+                  "type": "DatasetReference",
+                  "parameters": {
+                    "StorageAccountName": "@pipeline().parameters.StorageAccountName",
+                    "DirectoryPath": "sales-data/processed",
+                    "FileName": "@item().name"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "referenceName": "DS_AzureSql_Table",
+                  "type": "DatasetReference",
+                  "parameters": {
+                    "KeyVaultName": "@pipeline().parameters.KeyVaultName",
+                    "SchemaName": "dbo",
+                    "TableName": "StgSales"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "SP_LoadFactAndDim",
+              "description": "Execute sp_LoadFactAndDimSales to load dimensions/facts, update watermark, and clear staging.",
+              "type": "SqlServerStoredProcedure",
+              "dependsOn": [
+                {
+                  "activity": "CP_ProcessedToStaging",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ],
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 1,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": false
+              },
+              "userProperties": [],
+              "typeProperties": {
+                "storedProcedureName": "[dbo].[sp_LoadFactAndDimSales]",
+                "storedProcedureParameters": {
+                  "PipelineName": {
+                    "value": "@pipeline().Pipeline",
+                    "type": "String"
+                  },
+                  "RunID": {
+                    "value": "@pipeline().RunId",
+                    "type": "String"
+                  }
+                }
+              },
+              "linkedServiceName": {
+                "referenceName": "LS_AzureSqlDatabase",
+                "type": "LinkedServiceReference",
+                "parameters": {
+                  "KeyVaultName": "@pipeline().parameters.KeyVaultName"
+                }
+              }
+            },
+            {
+              "name": "CP_RawToArchive",
+              "description": "Copy raw file to archive directory upon successful ingestion.",
+              "type": "Copy",
+              "dependsOn": [
+                {
+                  "activity": "SP_LoadFactAndDim",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ],
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 1,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": false
+              },
+              "userProperties": [],
+              "typeProperties": {
+                "source": {
+                  "type": "DelimitedTextSource",
+                  "storeSettings": {
+                    "type": "AzureBlobFSReadSettings",
+                    "recursive": true,
+                    "enablePartitionDiscovery": false
+                  },
+                  "formatSettings": {
+                    "type": "DelimitedTextReadSettings"
+                  }
+                },
+                "sink": {
+                  "type": "DelimitedTextSink",
+                  "storeSettings": {
+                    "type": "AzureBlobFSWriteSettings"
+                  },
+                  "formatSettings": {
+                    "type": "DelimitedTextWriteSettings",
+                    "quoteAllText": true,
+                    "fileExtension": ".csv"
+                  }
+                },
+                "enableStaging": false
+              },
+              "inputs": [
+                {
+                  "referenceName": "DS_ADLS_CSV",
+                  "type": "DatasetReference",
+                  "parameters": {
+                    "StorageAccountName": "@pipeline().parameters.StorageAccountName",
+                    "DirectoryPath": "sales-data/raw",
+                    "FileName": "@item().name"
+                  }
+                }
+              ],
+              "outputs": [
+                {
+                  "referenceName": "DS_ADLS_CSV",
+                  "type": "DatasetReference",
+                  "parameters": {
+                    "StorageAccountName": "@pipeline().parameters.StorageAccountName",
+                    "DirectoryPath": "sales-data/archive",
+                    "FileName": "@item().name"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "DEL_RawFile",
+              "description": "Delete the original raw file from raw directory after archiving.",
+              "type": "Delete",
+              "dependsOn": [
+                {
+                  "activity": "CP_RawToArchive",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ],
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 1,
+                "secureOutput": false,
+                "secureInput": false
+              },
+              "userProperties": [],
+              "typeProperties": {
+                "dataset": {
+                  "referenceName": "DS_ADLS_CSV",
+                  "type": "DatasetReference",
+                  "parameters": {
+                    "StorageAccountName": "@pipeline().parameters.StorageAccountName",
+                    "DirectoryPath": "sales-data/raw",
+                    "FileName": "@item().name"
+                  }
+                },
+                "enableLogging": false,
+                "storeSettings": {
+                  "type": "AzureBlobFSReadSettings",
+                  "recursive": true,
+                  "enablePartitionDiscovery": false
+                }
+              }
+            },
+            {
+              "name": "SP_LogError",
+              "description": "Log execution failure details to database log table.",
+              "type": "SqlServerStoredProcedure",
+              "dependsOn": [
+                {
+                  "activity": "DF_Validate_Transform_Sales",
+                  "dependencyConditions": [
+                    "Failed"
+                  ]
+                },
+                {
+                  "activity": "CP_ProcessedToStaging",
+                  "dependencyConditions": [
+                    "Failed"
+                  ]
+                },
+                {
+                  "activity": "SP_LoadFactAndDim",
+                  "dependencyConditions": [
+                    "Failed"
+                  ]
+                }
+              ],
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 1,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": false
+              },
+              "userProperties": [],
+              "typeProperties": {
+                "storedProcedureName": "[dbo].[sp_LogPipelineError]",
+                "storedProcedureParameters": {
+                  "PipelineName": {
+                    "value": "@pipeline().Pipeline",
+                    "type": "String"
+                  },
+                  "RunID": {
+                    "value": "@pipeline().RunId",
+                    "type": "String"
+                  },
+                  "ActivityName": {
+                    "value": "PL_Sales_Ingestion_Validation_ForEach_Loop",
+                    "type": "String"
+                  },
+                  "ErrorMessage": {
+                    "value": "@concat('Failed processing file: ', item().name)",
+                    "type": "String"
+                  }
+                }
+              },
+              "linkedServiceName": {
+                "referenceName": "LS_AzureSqlDatabase",
+                "type": "LinkedServiceReference",
+                "parameters": {
+                  "KeyVaultName": "@pipeline().parameters.KeyVaultName"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "parameters": {
+      "StorageAccountName": {
+        "type": "string",
+        "defaultValue": "salespipeadls"
+      },
+      "KeyVaultName": {
+        "type": "string",
+        "defaultValue": "salespipekv"
+      }
+    },
+    "variables": {},
+    "annotations": []
+  }
+}

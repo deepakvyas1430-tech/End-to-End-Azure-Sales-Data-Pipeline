@@ -1,0 +1,17 @@
+{
+  "name": "LS_AzureDataLakeGen2",
+  "type": "Microsoft.DataFactory/factories/linkedservices",
+  "properties": {
+    "description": "Connection to Azure Data Lake Storage Gen2 using ADF Managed Identity.",
+    "type": "AzureBlobFS",
+    "typeProperties": {
+      "url": "https://@{linkedService().StorageAccountName}.dfs.core.windows.net"
+    },
+    "parameters": {
+      "StorageAccountName": {
+        "type": "String",
+        "defaultValue": "salespipeadls"
+      }
+    }
+  }
+}

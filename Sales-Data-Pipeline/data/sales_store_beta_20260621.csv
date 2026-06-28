@@ -1,0 +1,26 @@
+OrderID,OrderDate,CustomerID,CustomerName,ProductID,ProductName,Category,Quantity,UnitPrice,Discount,SalesAmount,Store,Region,PaymentMethod
+ORD-20260621-1101,2026-06-21,CUST109,James Thomas,PROD004,Ergonomic Office Chair,Furniture,10,220.0,0.1,1980.0,Store_Beta,South,PayPal
+ORD-20260621-1102,2026-06-21,CUST104,Emily Davis,PROD007,Waterproof Backpack,Apparel,9,45.0,0.05,384.75,Store_Beta,South,PayPal
+ORD-20260621-1103,2026-06-21,CUST102,Jane Smith,PROD007,Waterproof Backpack,Apparel,7,45.0,0.05,299.25,Store_Beta,South,Cash
+ORD-20260621-1104,2026-06-21,CUST105,Michael Miller,PROD008,Coffee Maker,Appliances,1,60.0,0.05,57.0,Store_Beta,South,Debit Card
+ORD-20260621-1105,2026-06-21,CUST101,John Doe,PROD009,Blender Smoothy,Appliances,6,40.0,0.1,216.0,Store_Beta,South,PayPal
+ORD-20260621-1106,2026-06-21,,Jane Smith,PROD008,Coffee Maker,Appliances,4,60.0,0.1,216.0,Store_Beta,South,Cash
+ORD-20260621-1107,2026-06-21,CUST109,James Thomas,PROD010,Air Purifier HEPA,Appliances,1,120.0,0.15,102.0,Store_Beta,South,Debit Card
+ORD-20260621-1108,2026-06-21,CUST102,Jane Smith,PROD004,Ergonomic Office Chair,Furniture,6,220.0,0.0,1320.0,Store_Beta,South,Debit Card
+ORD-20260621-1109,2026-06-21,CUST104,Emily Davis,PROD002,Mechanical Keyboard,Electronics,6,85.0,0.1,459.0,Store_Beta,South,Debit Card
+ORD-20260621-1110,2026-06-21,CUST108,Jessica Taylor,PROD009,Blender Smoothy,Appliances,1,40.0,0.0,40.0,Store_Beta,South,Credit Card
+ORD-20260621-1111,2026-06-21,CUST105,Michael Miller,PROD009,Blender Smoothy,Appliances,9,40.0,0.1,324.0,Store_Beta,South,PayPal
+ORD-20260621-1112,2026-06-21,CUST110,Barbara Jackson,PROD010,Air Purifier HEPA,Appliances,4,120.0,0.05,456.0,Store_Beta,South,Debit Card
+ORD-20260621-1113,2026-06-21,CUST102,Jane Smith,PROD008,,Appliances,4,180.0,0.0,720.0,Store_Beta,South,Cash
+ORD-20260621-1114,2026-06-21,CUST108,Jessica Taylor,PROD002,Mechanical Keyboard,Electronics,10,85.0,0.1,765.0,Store_Beta,South,Credit Card
+ORD-20260621-1115,2026-06-21,CUST101,John Doe,PROD002,Mechanical Keyboard,Electronics,7,85.0,0.1,535.5,Store_Beta,South,Debit Card
+ORD-20260621-1116,2026-06-21,CUST104,Emily Davis,PROD006,Running Shoes,Apparel,6,75.0,0.05,427.5,Store_Beta,South,Cash
+ORD-20260621-1117,2026-06-21,CUST105,Michael Miller,PROD004,Ergonomic Office Chair,Furniture,7,220.0,0.05,1463.0,Store_Beta,South,Debit Card
+ORD-20260621-1118,2026-06-21,CUST107,David Anderson,PROD004,Ergonomic Office Chair,Furniture,9,220.0,0.0,1980.0,Store_Beta,South,Credit Card
+ORD-20260621-1119,2026-06-21,CUST107,David Anderson,PROD002,Mechanical Keyboard,Electronics,7,85.0,0.0,595.0,Store_Beta,South,PayPal
+ORD-20260621-1120,2026-06-21,CUST105,Michael Miller,PROD010,Air Purifier HEPA,Appliances,5,120.0,0.05,570.0,Store_Beta,South,PayPal
+ORD-20260621-1121,2026-06-21,CUST108,Jessica Taylor,PROD004,Ergonomic Office Chair,Furniture,10,220.0,0.15,1870.0,Store_Beta,South,Credit Card
+ORD-20260621-1122,2026-06-21,CUST104,Emily Davis,PROD005,Standing Desk Converter,Furniture,9,150.0,0.15,1147.5,Store_Beta,South,Debit Card
+ORD-20260621-1123,2026-06-21,CUST106,Sarah Wilson,PROD009,Blender Smoothy,Appliances,3,40.0,0.1,108.0,Store_Beta,South,Cash
+ORD-20260621-1124,2026-06-21,CUST105,Michael Miller,PROD010,Air Purifier HEPA,Appliances,10,120.0,0.1,1080.0,Store_Beta,South,Cash
+ORD-20260621-1125,2026-06-21,CUST106,Sarah Wilson,PROD009,Blender Smoothy,Appliances,3,40.0,0.15,102.0,Store_Beta,South,Cash

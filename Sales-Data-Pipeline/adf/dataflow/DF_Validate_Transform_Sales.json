@@ -1,0 +1,140 @@
+{
+  "name": "DF_Validate_Transform_Sales",
+  "properties": {
+    "type": "MappingDataFlow",
+    "description": "Validates, cleanses, removes duplicates, and standardizes raw store transactions.",
+    "typeProperties": {
+      "sources": [
+        {
+          "dataset": {
+            "referenceName": "DS_ADLS_CSV",
+            "type": "DatasetReference"
+          },
+          "name": "RawSalesSource"
+        }
+      ],
+      "sinks": [
+        {
+          "dataset": {
+            "referenceName": "DS_ADLS_CSV",
+            "type": "DatasetReference"
+          },
+          "name": "ProcessedSink"
+        },
+        {
+          "dataset": {
+            "referenceName": "DS_ADLS_CSV",
+            "type": "DatasetReference"
+          },
+          "name": "ErrorSink"
+        }
+      ],
+      "transformations": [
+        {
+          "name": "InitialClean"
+        },
+        {
+          "name": "ValidationSplit"
+        },
+        {
+          "name": "Deduplicate"
+        },
+        {
+          "name": "CalculateAmounts"
+        },
+        {
+          "name": "SelectFinalColumns"
+        }
+      ],
+      "scriptLines": [
+        "parameters{",
+        "     StorageAccountName as string ('salespipeadls'),",
+        "     SourceFileName as string (''),",
+        "     OutputFileName as string (''),",
+        "     ErrorFileName as string ('')",
+        "}",
+        "source(output(",
+        "          OrderID as string,",
+        "          OrderDate as string,",
+        "          CustomerID as string,",
+        "          CustomerName as string,",
+        "          ProductID as string,",
+        "          ProductName as string,",
+        "          Category as string,",
+        "          Quantity as string,",
+        "          UnitPrice as string,",
+        "          Discount as string,",
+        "          SalesAmount as string,",
+        "          Store as string,",
+        "          Region as string,",
+        "          PaymentMethod as string",
+        "     ),",
+        "     allowSchemaDrift: true,",
+        "     validateSchema: false,",
+        "     ignoreNoFilesFound: false) ~> RawSalesSource",
+        "RawSalesSource derive(OrderID = trim(OrderID),",
+        "          CustomerName = iif(isNull(CustomerName) || trim(CustomerName)=='', 'Unknown', trim(CustomerName)),",
+        "          ProductName = iif(isNull(ProductName) || trim(ProductName)=='', 'Unknown', trim(ProductName)),",
+        "          Category = iif(isNull(Category) || trim(Category)=='', 'Unknown', trim(Category)),",
+        "          Store = trim(Store),",
+        "          Region = upper(trim(Region)),",
+        "          Quantity = toInteger(Quantity),",
+        "          UnitPrice = toDecimal(UnitPrice, 10, 2),",
+        "          Discount = toDecimal(Discount, 5, 2),",
+        "          SalesAmount = toDecimal(SalesAmount, 12, 2),",
+        "          ParsedOrderDate = toDate(OrderDate, 'yyyy-MM-dd')) ~> InitialClean",
+        "InitialClean split(isNull(OrderID) || OrderID == '' || isNull(CustomerID) || CustomerID == '' || isNull(ProductID) || ProductID == '' || isNull(ParsedOrderDate) || isNull(Quantity) || Quantity <= 0 || isNull(SalesAmount) || SalesAmount <= 0,",
+        "     disjoint: true) ~> ValidationSplit@(InvalidRows, ValidRows)",
+        "ValidationSplit@ValidRows aggregate(groupBy(OrderID,",
+        "          ProductID),",
+        "     OrderDate = first(ParsedOrderDate),",
+        "     CustomerID = first(CustomerID),",
+        "     CustomerName = first(CustomerName),",
+        "     ProductName = first(ProductName),",
+        "     Category = first(Category),",
+        "     Quantity = first(Quantity),",
+        "     UnitPrice = first(UnitPrice),",
+        "     Discount = first(Discount),",
+        "     SalesAmount = first(SalesAmount),",
+        "     Store = first(Store),",
+        "     Region = first(Region),",
+        "     PaymentMethod = first(PaymentMethod)) ~> Deduplicate",
+        "Deduplicate derive(FinalSalesAmount = iif(SalesAmount != round(Quantity * UnitPrice * (1 - Discount), 2), round(Quantity * UnitPrice * (1 - Discount), 2), SalesAmount)) ~> CalculateAmounts",
+        "CalculateAmounts select(mapColumn(",
+        "          OrderID,",
+        "          OrderDate,",
+        "          CustomerID,",
+        "          CustomerName,",
+        "          ProductID,",
+        "          ProductName,",
+        "          Category,",
+        "          Quantity,",
+        "          UnitPrice,",
+        "          Discount,",
+        "          SalesAmount = FinalSalesAmount,",
+        "          Store,",
+        "          Region,",
+        "          PaymentMethod",
+        "     ),",
+        "     skipDuplicateMapInputs: true,",
+        "     skipDuplicateMapOutputs: true) ~> SelectFinalColumns",
+        "SelectFinalColumns sink(allowSchemaDrift: true,",
+        "     validateSchema: false,",
+        "     rowUrlColumn:'SourceFile',",
+        "     umask: 0022,",
+        "     preCommands: [],",
+        "     postCommands: [],",
+        "     skipDuplicateMapInputs: true,",
+        "     skipDuplicateMapOutputs: true) ~> ProcessedSink",
+        "ValidationSplit@InvalidRows sink(allowSchemaDrift: true,",
+        "     validateSchema: false,",
+        "     rowUrlColumn:'SourceFile',",
+        "     umask: 0022,",
+        "     preCommands: [],",
+        "     postCommands: [],",
+        "     skipDuplicateMapInputs: true,",
+        "     skipDuplicateMapOutputs: true) ~> ErrorSink"
+      ]
+    }
+  }
+}

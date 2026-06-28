@@ -1,0 +1,26 @@
+OrderID,OrderDate,CustomerID,CustomerName,ProductID,ProductName,Category,Quantity,UnitPrice,Discount,SalesAmount,Store,Region,PaymentMethod
+ORD-20260620-1001,2026-06-20,CUST103,Robert Johnson,PROD003,LED Monitor 27inch,Electronics,5,180.0,0.0,900.0,Store_Alpha,North,Debit Card
+ORD-20260620-1002,2026-06-20,CUST107,David Anderson,PROD009,Blender Smoothy,Appliances,1,40.0,0.1,36.0,Store_Alpha,North,Cash
+ORD-20260620-1003,2026-06-20,CUST102,Jane Smith,PROD007,Waterproof Backpack,Apparel,5,45.0,0.05,213.75,Store_Alpha,North,Debit Card
+ORD-20260620-1004,2026-06-20,CUST108,Jessica Taylor,PROD009,Blender Smoothy,Appliances,4,40.0,0.1,144.0,Store_Alpha,North,Debit Card
+ORD-20260620-1005,2026-06-20,CUST107,David Anderson,PROD001,Wireless Mouse,Electronics,8,25.0,0.1,180.0,Store_Alpha,North,Debit Card
+ORD-20260620-1006,2026-06-20,CUST103,Robert Johnson,PROD008,Coffee Maker,Appliances,9,60.0,0.0,540.0,Store_Alpha,North,Debit Card
+ORD-20260620-1007,2026-06-20,CUST110,Barbara Jackson,PROD001,Wireless Mouse,Electronics,4,25.0,0.05,95.0,Store_Alpha,North,Credit Card
+ORD-20260620-1008,2026-06-20,CUST110,Barbara Jackson,PROD007,Waterproof Backpack,Apparel,6,45.0,0.15,229.5,Store_Alpha,North,Credit Card
+ORD-20260620-1009,2026-06-20,CUST107,David Anderson,PROD002,Mechanical Keyboard,Electronics,7,85.0,0.0,595.0,Store_Alpha,North,Credit Card
+ORD-20260620-1010,2026-06-20,CUST106,Sarah Wilson,PROD001,Wireless Mouse,Electronics,6,25.0,0.05,142.5,Store_Alpha,North,PayPal
+ORD-20260620-1010,2026-06-20,CUST101,John Doe,PROD002,Mechanical Keyboard,Electronics,9,85.0,0.1,688.5,Store_Alpha,North,Debit Card
+ORD-20260620-1012,2026-06-20,CUST103,Robert Johnson,PROD006,Running Shoes,Apparel,9,75.0,0.05,641.25,Store_Alpha,North,Credit Card
+ORD-20260620-1013,2026-06-20,CUST106,Sarah Wilson,PROD003,LED Monitor 27inch,Electronics,9,180.0,0.05,1539.0,Store_Alpha,North,PayPal
+ORD-20260620-1014,2026-06-20,CUST102,Jane Smith,PROD007,Waterproof Backpack,Apparel,4,45.0,0.1,162.0,Store_Alpha,North,PayPal
+ORD-20260620-1015,2026-06-20,CUST108,Jessica Taylor,PROD009,Blender Smoothy,Appliances,3,40.0,0.15,102.0,Store_Alpha,North,PayPal
+ORD-20260620-1016,2026-06-20,CUST102,Jane Smith,PROD003,LED Monitor 27inch,Electronics,6,180.0,0.1,972.0,Store_Alpha,North,PayPal
+ORD-20260620-1017,2026-06-20,CUST104,Emily Davis,PROD001,Wireless Mouse,Electronics,3,25.0,0.15,63.75,Store_Alpha,North,Debit Card
+ORD-20260620-1018,2026-06-20,CUST109,James Thomas,PROD001,Wireless Mouse,Electronics,1,25.0,0.15,21.25,Store_Alpha,North,Debit Card
+ORD-20260620-1019,2026-06-20,CUST102,Jane Smith,PROD002,Mechanical Keyboard,Electronics,10,85.0,0.15,722.5,Store_Alpha,North,Cash
+ORD-20260620-1020,2026-06-20,CUST110,Barbara Jackson,PROD001,Wireless Mouse,Electronics,3,25.0,0.0,75.0,Store_Alpha,North,PayPal
+ORD-20260620-1021,2026-06-20,CUST110,Barbara Jackson,PROD003,LED Monitor 27inch,Electronics,6,180.0,0.05,1026.0,Store_Alpha,North,PayPal
+ORD-20260620-1022,2026-06-20,CUST102,Jane Smith,PROD008,Coffee Maker,Appliances,6,60.0,0.0,360.0,Store_Alpha,North,Debit Card
+ORD-20260620-1023,2026-06-20,CUST103,Robert Johnson,PROD001,Wireless Mouse,Electronics,8,25.0,0.0,200.0,Store_Alpha,North,Debit Card
+ORD-20260620-1024,2026-06-20,CUST106,Sarah Wilson,PROD010,Air Purifier HEPA,Appliances,10,120.0,0.05,1140.0,Store_Alpha,North,Cash
+ORD-20260620-1025,2026-06-20,CUST103,Robert Johnson,PROD001,Wireless Mouse,Electronics,6,25.0,0.05,142.5,Store_Alpha,North,Cash

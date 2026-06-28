@@ -1,0 +1,34 @@
+{
+  "name": "DS_AzureSql_Table",
+  "type": "Microsoft.DataFactory/factories/datasets",
+  "properties": {
+    "description": "Reusable parameterized dataset for Azure SQL Database tables.",
+    "linkedServiceName": {
+      "referenceName": "LS_AzureSqlDatabase",
+      "type": "LinkedServiceReference",
+      "parameters": {
+        "KeyVaultName": "@dataset().KeyVaultName"
+      }
+    },
+    "parameters": {
+      "KeyVaultName": {
+        "type": "String",
+        "defaultValue": "salespipekv"
+      },
+      "SchemaName": {
+        "type": "String",
+        "defaultValue": "dbo"
+      },
+      "TableName": {
+        "type": "String",
+        "defaultValue": "StgSales"
+      }
+    },
+    "type": "AzureSqlTable",
+    "schema": [],
+    "typeProperties": {
+      "schema": "@dataset().SchemaName",
+      "table": "@dataset().TableName"
+    }
+  }
+}

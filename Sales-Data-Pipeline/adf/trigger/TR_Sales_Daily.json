@@ -1,0 +1,28 @@
+{
+  "name": "TR_Sales_Daily",
+  "properties": {
+    "description": "Daily schedule trigger to run the Sales Ingestion pipeline at 06:00 AM UTC.",
+    "runtimeState": "Stopped",
+    "pipelines": [
+      {
+        "pipelineReference": {
+          "referenceName": "PL_Sales_Ingestion_Validation",
+          "type": "PipelineReference"
+        },
+        "parameters": {
+          "StorageAccountName": "salespipeadls",
+          "KeyVaultName": "salespipekv"
+        }
+      }
+    ],
+    "type": "ScheduleTrigger",
+    "typeProperties": {
+      "recurrence": {
+        "frequency": "Day",
+        "interval": 1,
+        "startTime": "2026-06-30T06:00:00Z",
+        "timeZone": "UTC"
+      }
+    }
+  }
+}

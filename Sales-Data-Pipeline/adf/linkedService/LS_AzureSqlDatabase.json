@@ -1,0 +1,27 @@
+{
+  "name": "LS_AzureSqlDatabase",
+  "type": "Microsoft.DataFactory/factories/linkedservices",
+  "properties": {
+    "description": "Connection to Azure SQL Database using a connection string retrieved from Azure Key Vault.",
+    "type": "AzureSqlDatabase",
+    "typeProperties": {
+      "connectionString": {
+        "type": "AzureKeyVaultSecret",
+        "store": {
+          "referenceName": "LS_AzureKeyVault",
+          "type": "LinkedServiceReference",
+          "parameters": {
+            "KeyVaultName": "@{linkedService().KeyVaultName}"
+          }
+        },
+        "secretName": "SqlConnectionString"
+      }
+    },
+    "parameters": {
+      "KeyVaultName": {
+        "type": "String",
+        "defaultValue": "salespipekv"
+      }
+    }
+  }
+}

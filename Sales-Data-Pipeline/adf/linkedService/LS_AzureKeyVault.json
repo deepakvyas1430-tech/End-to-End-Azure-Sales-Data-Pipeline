@@ -1,0 +1,17 @@
+{
+  "name": "LS_AzureKeyVault",
+  "type": "Microsoft.DataFactory/factories/linkedservices",
+  "properties": {
+    "description": "Secure connection to Azure Key Vault for retrieving database connection strings.",
+    "type": "AzureKeyVault",
+    "typeProperties": {
+      "baseUrl": "https://@{linkedService().KeyVaultName}.vault.azure.net/"
+    },
+    "parameters": {
+      "KeyVaultName": {
+        "type": "String",
+        "defaultValue": "salespipekv"
+      }
+    }
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "name": "PL_Sales_Watermark_Incremental",
+  "properties": {
+    "description": "Standard DB-to-DB Watermark-based incremental load pattern.",
+    "activities": [
+      {
+        "name": "LKP_OldWatermark",
+        "type": "Lookup",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 1,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "userProperties": [],
+        "typeProperties": {
+          "source": {
+            "type": "AzureSqlSource",
+            "sqlReaderQuery": "SELECT CAST(WatermarkValue AS VARCHAR(30)) AS OldWatermark FROM dbo.WatermarkTable WHERE TableName = 'FactSales'",
+            "queryTimeout": "02:00:00",
+            "partitionOption": "None"
+          },
+          "dataset": {
+            "referenceName": "DS_AzureSql_Table",
+            "type": "DatasetReference",
+            "parameters": {
+              "KeyVaultName": "@pipeline().parameters.KeyVaultName",
+              "SchemaName": "dbo",
+              "TableName": "WatermarkTable"
+            }
+          }
+        }
+      },
+      {
+        "name": "LKP_NewWatermark",
+        "type": "Lookup",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 1,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "userProperties": [],
+        "typeProperties": {
+          "source": {
+            "type": "AzureSqlSource",
+            "sqlReaderQuery": "SELECT CAST(MAX(OrderDate) AS VARCHAR(30)) AS NewWatermark FROM dbo.StgSales",
+            "queryTimeout": "02:00:00",
+            "partitionOption": "None"
+          },
+          "dataset": {
+            "referenceName": "DS_AzureSql_Table",
+            "type": "DatasetReference",
+            "parameters": {
+              "KeyVaultName": "@pipeline().parameters.KeyVaultName",
+              "SchemaName": "dbo",
+              "TableName": "StgSales"
+            }
+          }
+        }
+      },
+      {
+        "name": "CP_IncrementalData",
+        "type": "Copy",
+        "dependsOn": [
+          {
+            "activity": "LKP_OldWatermark",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "LKP_NewWatermark",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 1,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "userProperties": [],
+        "typeProperties": {
+          "source": {
+            "type": "AzureSqlSource",
+            "sqlReaderQuery": {
+              "value": "SELECT * FROM dbo.StgSales WHERE OrderDate > '@{activity('LKP_OldWatermark').output.firstRow.OldWatermark}' AND OrderDate <= '@{activity('LKP_NewWatermark').output.firstRow.NewWatermark}'",
+              "type": "Expression"
+            },
+            "queryTimeout": "02:00:00",
+            "partitionOption": "None"
+          },
+          "sink": {
+            "type": "AzureSqlSink",
+            "writeBehavior": "insert",
+            "sqlWriterUseTableLock": false
+          },
+          "enableStaging": false
+        },
+        "inputs": [
+          {
+            "referenceName": "DS_AzureSql_Table",
+            "type": "DatasetReference",
+            "parameters": {
+              "KeyVaultName": "@pipeline().parameters.KeyVaultName",
+              "SchemaName": "dbo",
+              "TableName": "StgSales"
+            }
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "DS_AzureSql_Table",
+            "type": "DatasetReference",
+            "parameters": {
+              "KeyVaultName": "@pipeline().parameters.KeyVaultName",
+              "SchemaName": "dbo",
+              "TableName": "FactSales"
+            }
+          }
+        ]
+      },
+      {
+        "name": "SP_UpdateWatermarkTable",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [
+          {
+            "activity": "CP_IncrementalData",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 1,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "userProperties": [],
+        "typeProperties": {
+          "storedProcedureName": "[dbo].[sp_UpdateWatermarkTable]",
+          "storedProcedureParameters": {
+            "TableName": {
+              "value": "FactSales",
+              "type": "String"
+            },
+            "NewWatermarkValue": {
+              "value": "@activity('LKP_NewWatermark').output.firstRow.NewWatermark",
+              "type": "DateTime"
+            }
+          }
+        },
+        "linkedServiceName": {
+          "referenceName": "LS_AzureSqlDatabase",
+          "type": "LinkedServiceReference",
+          "parameters": {
+            "KeyVaultName": "@pipeline().parameters.KeyVaultName"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "KeyVaultName": {
+        "type": "string",
+        "defaultValue": "salespipekv"
+      }
+    }
+  }
+}
